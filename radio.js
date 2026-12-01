@@ -10,8 +10,33 @@ const container=el('radio-embed-wrap');
 const escapeHtml=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 const lang=()=>{let l='en';try{l=localStorage.getItem('sc-lang')||'en'}catch(_){}return ['en','fr','nl'].includes(l)?l:'en'};
 const tr=k=>window.SC_TRANSLATIONS?.[lang()]?.[k]||window.SC_TRANSLATIONS?.en?.[k]||k;
-const validUrl=link=>{try{const u=new URL(link);return u.protocol==='https:'&&['soundcloud.com','www.soundcloud.com','m.soundcloud.com'].includes(u.hostname)&&!u.username&&!u.password}catch(_){return false}};
+const validUrl=link=>{try{const u=new URL(link);return u.protocol==='https:'&&['soundcloud.com','www.soundcloud.com','m.soundcloud.com','on.soundcloud.com'].includes(u.hostname)&&!u.username&&!u.password}catch(_){return false}};
 const makeSrc=(url,autoplay=false)=>'https://w.soundcloud.com/player/?'+new URLSearchParams({url,color:'#b7ff22',auto_play:String(autoplay),hide_related:'true',show_comments:'false',show_user:'true',show_reposts:'false',show_artwork:'true',visual:'false'}).toString();
+const playbackCache=new Map();
+async function resolvePlaybackUrl(item){
+ const raw=String(item?.url||'');
+ if(playbackCache.has(raw))return playbackCache.get(raw);
+ let resolved=raw;
+ try{
+  const u=new URL(raw);
+  if(u.hostname==='on.soundcloud.com'||item?.format==='profile'){
+   const endpoint='https://soundcloud.com/oembed?'+new URLSearchParams({format:'json',url:raw}).toString();
+   const response=await fetch(endpoint,{cache:'no-store'});
+   if(!response.ok)throw Error('SoundCloud oEmbed '+response.status);
+   const data=await response.json();
+   const html=String(data?.html||'');
+   const match=html.match(/src=["']([^"']+)["']/i);
+   if(match){
+    const src=match[1].replace(/&amp;/g,'&');
+    const widgetUrl=new URL(src);
+    const target=widgetUrl.searchParams.get('url');
+    if(target)resolved=target;
+   }
+  }
+ }catch(err){console.warn('SoundCloud URL resolution failed',err)}
+ playbackCache.set(raw,resolved);
+ return resolved;
+}
 let items=[],selected=0,started=false,widget=null,soundCount=0,soundIndex=0,finishBusy=false,firstReady=true;
 
 /* Event-led temporary takeover: sourced from the actual event line-up and the verified radio catalog. */
@@ -89,7 +114,7 @@ title.textContent=item.title;
 artist.textContent=item.artist.toUpperCase()+' · '+item.genre;
 count.textContent=String(items.length).padStart(2,'0')+' / '+tr('radioSetCount');
 const visible=items.map((t,i)=>({...t,idx:i})).filter(t=>filter.value==='all'||t.artist===filter.value);
-queue.innerHTML=visible.map(t=>'<div class="radio-queue-item'+(t.idx===selected?' active':'')+'"><button class="radio-choose" type="button" data-index="'+t.idx+'" aria-pressed="'+(t.idx===selected)+'"><span class="radio-queue-num">'+String(t.idx+1).padStart(2,'0')+'</span><span class="radio-queue-copy"><strong>'+escapeHtml(t.title)+'</strong><small>'+escapeHtml(t.artist)+' · '+escapeHtml(t.description||t.genre)+'</small></span></button><a class="radio-source" href="'+escapeHtml(t.profile||t.url)+'" target="_blank" rel="noopener noreferrer" aria-label="'+escapeHtml(tr('radioOpenSource')+' — '+t.title)+'" title="'+escapeHtml(tr('radioOpenSource'))+'">↗</a></div>').join('');
+queue.innerHTML=visible.map(t=>'<div class="radio-queue-item'+(t.idx===selected?' active':'')+'"><button class="radio-choose" type="button" data-index="'+t.idx+'" aria-pressed="'+(t.idx===selected)+'"><span class="radio-queue-num">'+String(t.idx+1).padStart(2,'0')+'</span><span class="radio-queue-copy"><strong>'+escapeHtml(t.title)+'</strong><small>'+escapeHtml(t.artist)+' · '+escapeHtml(t.description||t.genre)+'</small></span></button><a class="radio-source" href="'+escapeHtml(t.url)+'" target="_blank" rel="noopener noreferrer" aria-label="'+escapeHtml(tr('radioOpenSource')+' — '+t.title)+'" title="'+escapeHtml(tr('radioOpenSource'))+'">↗</a></div>').join('');
 }
 function syncPlaylistInfo(){
 if(!widget)return;
@@ -99,22 +124,23 @@ widget.getSounds(sounds=>{
  soundCount=Array.isArray(sounds)?sounds.length:0;
 });
 }
-function load(index,autoplay=false){
+async function load(index,autoplay=false){
 if(!items.length)return;
 selected=(index+items.length)%items.length;
 soundCount=0;soundIndex=0;finishBusy=false;
 paint();
 if(!started)return;
 const sound=current();
+const playbackUrl=await resolvePlaybackUrl(sound);
 try{
  if(widget&&window.SC?.Widget){
-   widget.load(sound.url,{
+   widget.load(playbackUrl,{
      auto_play:autoplay,color:'#b7ff22',visual:false,show_artwork:true,
      callback:()=>{syncPlaylistInfo();if(autoplay)widget.play();}
    });
- }else frame.src=makeSrc(sound.url,autoplay);
+ }else frame.src=makeSrc(playbackUrl,autoplay);
  mark('radioReady');
-}catch(_){frame.src=makeSrc(sound.url,autoplay);mark('radioReady')}
+}catch(_){frame.src=makeSrc(playbackUrl,autoplay);mark('radioReady')}
 }
 function advance(autoplay){const visible=items.map((t,i)=>({...t,index:i})).filter(t=>filter.value==='all'||t.artist===filter.value).map(t=>t.index);const p=visible.indexOf(selected);const nxt=visible[(p+1+visible.length)%visible.length];if(nxt!==undefined)load(nxt,autoplay);}
 async function init(){
@@ -140,12 +166,13 @@ try{
 }catch(err){console.warn('Radio playlist unavailable',err);start.disabled=true;mark('radioUnavailable')}
 }
 start.disabled=true;
-start.addEventListener('click',()=>{
+start.addEventListener('click',async()=>{
  if(!items.length)return;
  if(started){container.scrollIntoView({block:'nearest',behavior:'smooth'});return;}
  started=true;container.hidden=false;
  const item=current();
- frame.src=makeSrc(item.url,true);
+ const playbackUrl=await resolvePlaybackUrl(item);
+ frame.src=makeSrc(playbackUrl,true);
  next.disabled=false;
  start.textContent=tr('radioListening');
  mark('radioReady');
@@ -167,7 +194,7 @@ start.addEventListener('click',()=>{
      if(finishBusy||!current())return;
      // FINISH is fired at the end of a track, not reliably only at the end
      // of an entire playlist. For a playlist, do not cut off its other tracks.
-     const atEnd=current().format!=='playlist'||(soundCount>0&&soundIndex>=soundCount-1);
+     const atEnd=current().format==='track'||(soundCount>0&&soundIndex>=soundCount-1);
      if(!atEnd)return;
      finishBusy=true;
      advance(true); // Automatic continuation across sources is best effort:
