@@ -136,7 +136,7 @@ window.SC_TRANSLATIONS = {
     "radio": "Radio",
     "radioEye": "THE SOUND OF THE SPIRAL",
     "radioHeading": "SPIRAL RADIO",
-    "radioIntro": "Explore mixes and productions from DJs who have played SpiralCactus. Press play and keep discovering the underground.",
+    "radioIntro": "Choose an artist and explore their SoundCloud profiles, long DJ sets, recorded mixes and productions directly inside Spiral Radio.",
     "radioPlaying": "SELECTED FREQUENCY",
     "radioStart": "START LISTENING ▶",
     "radioListening": "SOUNDCLOUD PLAYER ↓",
