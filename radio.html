@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#08090c"><meta name="description" content="Discover the Hard Frequencies DJs through previous sets, tracks and SoundCloud profiles before the 11 December rave. Not a recording of the upcoming event."><title>SpiralCactus | Radio</title><meta property="og:type" content="website"><meta property="og:site_name" content="Spiral Cactus"><meta property="og:title" content="SpiralCactus | Radio"><meta property="og:description" content="Spiral Radio: preview the Hard Frequencies lineup for 11 December 2026 and discover verified SoundCloud mixes from Brussels DJs."><meta property="og:url" content="https://spiralcactus.be/radio.html"><meta property="og:image" content="https://spiralcactus.be/assets/logo-original.jpg"><meta property="og:image:alt" content="Spiral Cactus underground music and arts collective in Brussels"><meta name="twitter:card" content="summary"><link rel="canonical" href="https://spiralcactus.be/radio.html"><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="release-01.css"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#08090c"><meta name="description" content="Spiral Radio: choose an artist and listen to embedded SoundCloud profiles, DJ sets, mixes and productions from the SpiralCactus community."><title>SpiralCactus | Radio</title><meta property="og:type" content="website"><meta property="og:site_name" content="Spiral Cactus"><meta property="og:title" content="SpiralCactus | Radio"><meta property="og:description" content="Spiral Radio: browse artists and play their SoundCloud profiles, long DJ sets, mixes and productions directly inside spiralcactus.be."><meta property="og:url" content="https://spiralcactus.be/radio.html"><meta property="og:image" content="https://spiralcactus.be/assets/logo-original.jpg"><meta property="og:image:alt" content="Spiral Cactus underground music and arts collective in Brussels"><meta name="twitter:card" content="summary"><link rel="canonical" href="https://spiralcactus.be/radio.html"><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="release-01.css"></head>
 <body data-page="radio"><canvas id="particles" aria-hidden="true"></canvas>
 <header class="site-header"><nav aria-label="Main navigation"><a class="wordmark" href="index.html" aria-label="SpiralCactus home"><img class="wordmark-logo" src="assets/logo-homepage.svg" width="42" height="42" alt="" aria-hidden="true"><span class="brand-name">SPIRAL<span>CACTUS</span></span></a>
 <button id="menubtn" class="pill nav-menu" data-i18n-aria-label="menuLabel" aria-label="Toggle menu" aria-expanded="false" aria-controls="mainlinks">☰</button>
@@ -31,6 +31,16 @@
     <div class="hf-radio-bar"><span id="hf-radio-list-label">EXPLORE THE ARTISTS</span><span id="hf-radio-count-label">7 DJS · MUSIC &amp; PROFILES</span></div>
     <div id="hf-radio-list" class="hf-radio-grid" aria-live="polite"></div>
   </section>
+  <section class="radio-library" aria-labelledby="radio-library-title">
+    <div class="radio-library-head">
+      <div>
+        <span class="eyebrow">ARTIST LIBRARY</span>
+        <h2 id="radio-library-title">CHOOSE AN ARTIST</h2>
+      </div>
+      <p>Open an artist frequency to browse every SoundCloud source we have for them — long sets, recorded mixes, playlists and productions — without leaving Spiral Radio.</p>
+    </div>
+    <div id="radio-artists" class="radio-artist-grid" aria-label="Spiral Radio artists"></div>
+  </section>
   <div class="radio-station">
     <div class="radio-main">
       <div class="radio-player-head">
@@ -53,13 +63,12 @@
       <p data-i18n="radioLimits" class="note">We try to play the next mix automatically. Your browser may require another click on the SoundCloud player. Music stops when you leave this page.</p>
     </div>
     <aside class="radio-sidebar">
-      <div class="radio-side-title"><span data-i18n="radioRotation" class="eyebrow">THE ROTATION</span><span id="radio-count" class="radio-number">12 / SETS</span></div>
-      <p data-i18n="radioSideIntro">Real sets and productions from artists on our lineups.</p>
-      <label for="radio-filter" data-i18n="radioFilter">FILTER BY ARTIST</label>
-      <select class="pill" id="radio-filter">
-        <option value="all" data-i18n="radioAll">All artists</option>
-        
-      </select>
+      <div class="radio-side-title"><span class="eyebrow">ARTIST FREQUENCY</span><span id="radio-count" class="radio-number">00 / SOURCES</span></div>
+      <div class="radio-selected">
+        <span class="radio-selected-label">NOW BROWSING</span>
+        <strong id="radio-selected-artist">ALL ARTISTS</strong>
+        <small id="radio-selected-count">Choose an artist above</small>
+      </div>
       <div id="radio-queue" class="radio-queue" aria-label="SpiralCactus Radio listening queue"></div>
       <p class="note" data-i18n="radioRecommend">Want your set featured? Contact the SpiralCactus team.</p>
       <a href="contact.html?subject=dj" data-i18n="radioSubmit" class="btn alt radio-submit">CONTACT THE CREW ↗</a>
