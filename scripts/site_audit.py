@@ -98,7 +98,7 @@ for event in events:
     # The site derives a stable fallback from the date and unique event ID.
     gallery_id=event.get("gallery") or f"{event['date']}-{event['id']}"
     check(bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}-[a-z0-9-]{1,100}",gallery_id)),f"{event['id']}: gallery ID format")
-check(all(str(r.get("url","")).startswith("https://soundcloud.com/") for r in radio),"Radio SoundCloud sources")
+check(all(re.fullmatch(r"https://(?:on\\.)?soundcloud\\.com/.+", str(r.get("url",""))) or re.fullmatch(r"https://(?:www\\.|m\\.)soundcloud\\.com/.+", str(r.get("url",""))) for r in radio),"Radio SoundCloud sources")
 check(isinstance(gallery,list) and isinstance(oldalbums,list),"Gallery legacy files valid")
 for group in oldalbums:
     for path in group.get("photos", []):
