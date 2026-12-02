@@ -307,6 +307,9 @@ content:
             -
               name: "playlist"
               label: "SoundCloud playlist"
+            -
+              name: "profile"
+              label: "Full SoundCloud artist profile"
       -
         name: "genre"
         type: "string"
@@ -323,6 +326,17 @@ content:
         name: "credit"
         type: "string"
         label: "Credit"
+      -
+        name: "continuous"
+        type: "boolean"
+        label: "Include in continuous radio"
+        default: true
+        description: "Disable for full-profile directory entries or anything that should stay on-demand only."
+      -
+        name: "radioOrder"
+        type: "number"
+        label: "Continuous radio order"
+        description: "Lower numbers play earlier. Use the order to build progressively from lighter material to harder peak-time music."
       -
         name: "event"
         type: "string"
